@@ -31,8 +31,10 @@ It helps developers:
 
 The product is designed around three simple questions:
 
-> **What are you building?**  
-> **Who can you build with?**  
+> **What are you building?**
+>
+> **Who can you build with?**
+>
 > **What can you actually build?**
 
 ## Vision
