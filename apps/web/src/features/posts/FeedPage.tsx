@@ -50,7 +50,7 @@ export default function FeedPage() {
         ))}
       </div>
       {tab === 'for-you' && (
-        <p className="mb-3 text-xs text-muted">Posts from people you follow, plus posts tagged with your skills and interests. This is a simple rule, not machine learning.</p>
+        <p className="mb-3 text-xs text-muted">Posts from people you follow, communities you joined, and posts tagged with your skills and interests. This is a simple rule, not machine learning.</p>
       )}
       <PostFeedList query={query} empty={<Empty tab={tab} />} />
     </div>
