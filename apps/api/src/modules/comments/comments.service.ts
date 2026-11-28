@@ -6,6 +6,7 @@ import { Profile } from '../auth/auth.models';
 import { Vote } from '../engagement/engagement.models';
 import { Post } from '../posts/posts.model';
 import { Comment } from './comments.model';
+import { notify } from '../notifications/notifications.service';
 
 async function presentComments(docs: any[], viewerId?: string) {
   if (!docs.length) return [];
@@ -40,20 +41,23 @@ async function presentComments(docs: any[], viewerId?: string) {
 }
 
 async function livePost(postId: string) {
-  const post = await Post.findOne({ _id: postId, deletedAt: null }).select('_id');
+  const post = await Post.findOne({ _id: postId, deletedAt: null }).select('authorId').lean();
   if (!post) throw notFound('Post not found');
+  return post;
 }
 
 export async function createComment(userId: string, postId: string, input: CreateCommentInput) {
-  await livePost(postId);
+  const post = await livePost(postId);
   const _id = new Types.ObjectId();
   let path = String(_id);
   let depth = 0;
   let parentId: Types.ObjectId | null = null;
+  let repliedTo: unknown = null;
 
   if (input.parentId) {
     const parent = await Comment.findOne({ _id: input.parentId, postId, deletedAt: null }).lean();
     if (!parent) throw notFound('The comment you are replying to no longer exists');
+    repliedTo = parent.authorId;
     if (parent.depth < MAX_COMMENT_DEPTH - 1) {
       path = `${parent.path}.${_id}`;
       depth = parent.depth + 1;
@@ -70,6 +74,12 @@ export async function createComment(userId: string, postId: string, input: Creat
 
   const comment = await Comment.create({ _id, postId, authorId: userId, parentId, path, depth, body: input.body });
   await Post.updateOne({ _id: postId }, { $inc: { commentCount: 1 } });
+
+  // Tell the person replied to, and the post author (unless they are the same person)
+  if (repliedTo) await notify({ userId: repliedTo, actorId: userId, type: 'reply_to_comment', postId, commentId: _id });
+  if (!repliedTo || String(repliedTo) !== String(post.authorId)) {
+    await notify({ userId: post.authorId, actorId: userId, type: 'comment_on_post', postId, commentId: _id });
+  }
   return (await presentComments([comment.toObject()], userId))[0];
 }
 
