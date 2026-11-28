@@ -6,10 +6,13 @@ import LoginPage from '@/features/auth/LoginPage';
 import RegisterPage from '@/features/auth/RegisterPage';
 import ResetPasswordPage from '@/features/auth/ResetPasswordPage';
 import OnboardingPage from '@/features/onboarding/OnboardingPage';
+import BookmarksPage from '@/features/posts/BookmarksPage';
+import ComposePage from '@/features/posts/ComposePage';
+import FeedPage from '@/features/posts/FeedPage';
+import PostDetailPage from '@/features/posts/PostDetailPage';
 import EditProfilePage from '@/features/profiles/EditProfilePage';
 import { ProfileRoute } from '@/features/profiles/ProfilePage';
 import { AppShell } from '@/features/shell/AppShell';
-import AppHomePage from '@/pages/app/AppHomePage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import LandingPage from '@/pages/public/LandingPage';
 
@@ -40,7 +43,10 @@ export const router = createBrowserRouter([
             path: '/app',
             element: <AppShell />,
             children: [
-              { index: true, element: <AppHomePage /> },
+              { index: true, element: <FeedPage /> },
+              { path: 'new', element: <ComposePage /> },
+              { path: 'post/:id', element: <PostDetailPage /> },
+              { path: 'saved', element: <BookmarksPage /> },
               { path: 'profile/edit', element: <EditProfilePage /> },
               soon('explore', 'Explore Developers', 'Phase 3', 'Discover developers by skills, availability and what they are building.'),
               soon('communities', 'Communities', 'Phase 1 · coming soon', 'Technology communities with discussions, rules and moderators.'),
