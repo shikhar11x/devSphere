@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { EXPERIENCE_LEVELS, ONBOARDING_STEPS, PROFILE_TYPES } from '../constants/profile';
 
 // Only http(s) links. Plain z.string().url() would accept "javascript:..." URLs (XSS risk).
-const httpUrl = z
+export const httpUrl = z
   .string()
   .trim()
   .max(200)
