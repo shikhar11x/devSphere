@@ -7,8 +7,15 @@ export const validate =
   (req, _res, next) => {
     const result = schema.safeParse(req[source]);
     if (!result.success) {
+      const flat = result.error.flatten();
+      const hasFields = Object.keys(flat.fieldErrors).length > 0;
       return next(
-        new AppError(400, 'VALIDATION_ERROR', 'Please check the highlighted fields', result.error.flatten().fieldErrors),
+        new AppError(
+          400,
+          'VALIDATION_ERROR',
+          hasFields ? 'Please check the highlighted fields' : flat.formErrors[0] ?? 'Invalid request',
+          flat.fieldErrors,
+        ),
       );
     }
     (req as any)[source] = result.data;
