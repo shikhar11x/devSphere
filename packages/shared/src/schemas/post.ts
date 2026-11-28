@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { FEED_TABS, POST_TYPES, REPORT_REASONS, slugTag } from '../constants/post';
 import { httpUrl } from './profile';
+import { communitySlugSchema } from './community';
 
 const tag = z.string().trim().transform(slugTag).pipe(z.string().min(1, 'Tag cannot be empty').max(30));
 const tags = z
@@ -21,6 +22,7 @@ export const createPostSchema = z
     body: body.default(''),
     tags: tags.default([]),
     repoUrl: httpUrl.optional(),
+    communitySlug: communitySlugSchema.optional(),
   })
   .strict();
 
