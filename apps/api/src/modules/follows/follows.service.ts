@@ -1,6 +1,7 @@
 import type { CursorQuery } from '@devsphere/shared';
 import { AppError, notFound } from '../../lib/errors';
 import { Profile } from '../auth/auth.models';
+import { notify } from '../notifications/notifications.service';
 import { Follow } from './follows.model';
 
 async function targetByUsername(username: string) {
@@ -20,6 +21,7 @@ export async function follow(meId: string, username: string) {
     if (e?.code === 11000) return { following: true, followers: target.counts?.followers ?? 0 }; // idempotent
     throw e;
   }
+  await notify({ userId: target.userId, actorId: meId, type: 'follow' });
   // Counters change only when a follow was actually created
   const [, updated] = await Promise.all([
     Profile.updateOne({ userId: meId }, { $inc: { 'counts.following': 1 } }),
