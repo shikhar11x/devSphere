@@ -31,3 +31,7 @@ export const myBookmarks = asyncHandler(async (req, res) => {
   const { items, nextCursor, hasMore } = await engagement.listBookmarks(uid(req), req.query as any);
   ok(res, items, 200, { nextCursor, hasMore });
 });
+export const userPosts = asyncHandler(async (req, res) => {
+  const { items, nextCursor, hasMore } = await posts.getUserPosts(req.params.username, req.query as any, req.auth?.userId);
+  ok(res, items, 200, { nextCursor, hasMore });
+});
