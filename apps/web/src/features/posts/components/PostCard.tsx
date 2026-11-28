@@ -46,6 +46,14 @@ export function PostCard({ post, detail = false }: { post: PostView; detail?: bo
         <span aria-hidden>·</span>
         <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
         {post.editedAt && <span>(edited)</span>}
+        {post.community && (
+          <>
+            <span aria-hidden>·</span>
+            <Link to={`/app/communities/${post.community.slug}`} className="hover:text-fg">
+              in {post.community.name}
+            </Link>
+          </>
+        )}
         <span className="ml-auto rounded-sm border border-line px-1.5 py-0.5 font-mono text-[11px]">{POST_TYPE_LABELS[post.type]}</span>
       </header>
 
