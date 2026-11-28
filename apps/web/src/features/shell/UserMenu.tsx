@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut, Pencil, User } from 'lucide-react';
+import { Bookmark, ChevronDown, LogOut, Pencil, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Avatar } from '@/components/ui/Avatar';
@@ -54,6 +54,9 @@ export function UserMenu() {
           <div className="my-1 h-px bg-line" />
           <Link role="menuitem" to={`/@${user.username}`} onClick={() => setOpen(false)} className={itemClass}>
             <User className="size-4" aria-hidden /> View profile
+          </Link>
+          <Link role="menuitem" to="/app/saved" onClick={() => setOpen(false)} className={itemClass}>
+            <Bookmark className="size-4" aria-hidden /> Saved posts
           </Link>
           <Link role="menuitem" to="/app/profile/edit" onClick={() => setOpen(false)} className={itemClass}>
             <Pencil className="size-4" aria-hidden /> Edit profile
