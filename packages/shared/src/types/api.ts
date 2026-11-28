@@ -1,4 +1,5 @@
 import type { CollaborationKey, ExperienceLevel, ProfileType } from '../constants/profile';
+import type { PostType } from '../constants/post';
 
 export interface AuthUser {
   id: string;
@@ -45,3 +46,33 @@ export interface ApiFailure {
 }
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
+
+export interface PostView {
+  id: string;
+  type: PostType;
+  title: string;
+  body: string;
+  bodyTruncated: boolean;
+  tags: string[];
+  repoUrl: string | null;
+  author: { username: string; displayName: string; avatarUrl: string | null; headline: string } | null;
+  score: number;
+  commentCount: number;
+  createdAt: string;
+  editedAt: string | null;
+  viewer: { vote: number; bookmarked: boolean; isAuthor: boolean };
+}
+
+export interface CommentView {
+  id: string;
+  postId: string;
+  parentId: string | null;
+  depth: number;
+  body: string;
+  deleted: boolean;
+  author: { username: string; displayName: string; avatarUrl: string | null } | null;
+  score: number;
+  createdAt: string;
+  editedAt: string | null;
+  viewer: { vote: number; isAuthor: boolean };
+}
