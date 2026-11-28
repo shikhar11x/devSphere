@@ -8,6 +8,8 @@ import { FullPageSpinner } from '@/components/feedback/FullPageSpinner';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { useMe } from '@/features/auth/hooks';
+import { PostFeedList } from '@/features/posts/components/PostFeedList';
+import { useUserPosts } from '@/features/posts/hooks';
 import { AppShell } from '@/features/shell/AppShell';
 import { ApiError } from '@/lib/apiClient';
 import NotFoundPage from '@/pages/NotFoundPage';
@@ -85,6 +87,7 @@ export function ProfilePage({ username }: { username: string }) {
   const { data: me } = useMe();
   const q = useProfile(username);
   const toggle = useToggleFollow(username);
+  const posts = useUserPosts(username, !!me);
 
   if (q.isLoading) return <ProfileSkeleton />;
 
@@ -241,6 +244,21 @@ export function ProfilePage({ username }: { username: string }) {
         <Pending title="GitHub activity" phase="Phase 2" />
         <Pending title="Verified skills" phase="Phase 4" />
       </div>
+      <section aria-labelledby="posts-heading">
+        <h2 id="posts-heading" className="mb-3 text-sm font-semibold">
+          Posts
+        </h2>
+        {me ? (
+          <PostFeedList
+            query={posts}
+            empty={<p className="rounded-lg border border-line bg-surface p-6 text-center text-sm text-muted">No posts yet.</p>}
+          />
+        ) : (
+          <p className="rounded-lg border border-line bg-surface p-6 text-center text-sm text-muted">
+            <Link to="/login" className="text-primary hover:underline">Sign in</Link> to see posts.
+          </p>
+        )}
+      </section>
     </div>
   );
 }
