@@ -28,6 +28,16 @@ export const useBookmarks = () =>
     getNextPageParam: nextParam,
   });
 
+/** Key starts with "feed" so votes and bookmarks sync across every list. */
+export const useUserPosts = (username: string, enabled = true) =>
+  useInfiniteQuery({
+    queryKey: ['feed', 'user', username],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) => postsApi.userPosts(username, pageParam),
+    getNextPageParam: nextParam,
+    enabled,
+  });
+
 export const usePost = (id: string) =>
   useQuery({ queryKey: postKey(id), queryFn: async () => (await postsApi.get(id)).post });
 
