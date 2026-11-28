@@ -1,10 +1,11 @@
-import { MoreHorizontal, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Logo } from '@/components/brand/Logo';
 import { useMe } from '@/features/auth/hooks';
 import { cn } from '@/lib/utils';
 import { buildNav } from './nav';
+import { MoreHorizontal, Plus, X } from 'lucide-react';
+import { buttonClass } from '@/components/ui/Button';
 import { UserMenu } from './UserMenu';
 
 const sideLink = ({ isActive }: { isActive: boolean }) =>
@@ -63,6 +64,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
             <Logo />
           </Link>
           <div className="flex-1" />
+          <Link to="/app/new" className={buttonClass('primary', 'sm')}>
+            <Plus className="size-4" aria-hidden /> Create
+          </Link>
           <UserMenu />
         </header>
 
