@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { POST_TYPES, TECH_SUGGESTIONS, createPostSchema, type PostType } from '@devsphere/shared';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { TagInput } from '@/components/ui/TagInput';
 import { Textarea } from '@/components/ui/Textarea';
 import { FormAlert } from '@/features/auth/AuthLayout';
 import { applyServerError } from '@/features/auth/formErrors';
+import { useMyCommunities } from '@/features/communities/hooks';
 import { cn } from '@/lib/utils';
 import { useCreatePost } from './hooks';
 import { POST_TYPE_HINTS, POST_TYPE_LABELS } from './labels';
@@ -20,22 +22,31 @@ interface Values {
   body: string;
   tags: string[];
   repoUrl: string;
+  communitySlug: string;
 }
 
 export default function ComposePage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const create = useCreatePost();
+  const mine = useMyCommunities();
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register, handleSubmit, control, watch, setValue, setError,
     formState: { errors },
-  } = useForm<Values>({ defaultValues: { type: 'discussion', title: '', body: '', tags: [], repoUrl: '' } });
+  } = useForm<Values>({
+    defaultValues: {
+      type: 'discussion', title: '', body: '', tags: [], repoUrl: '',
+      communitySlug: params.get('community')?.toLowerCase() ?? '',
+    },
+  });
   const type = watch('type');
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
-    // Same schema the server uses (from the shared package)
-    const parsed = createPostSchema.safeParse({ ...values, repoUrl: values.repoUrl.trim() || undefined });
+    // Only a community you have joined can be chosen; anything else is ignored, matching what the select shows
+    const communitySlug = mine.data?.some((c) => c.slug === values.communitySlug) ? values.communitySlug : undefined;
+    const parsed = createPostSchema.safeParse({ ...values, communitySlug, repoUrl: values.repoUrl.trim() || undefined });
     if (!parsed.success) {
       for (const [field, msgs] of Object.entries(parsed.error.flatten().fieldErrors)) {
         if (msgs?.[0]) setError(field as keyof Values, { message: msgs[0] });
@@ -78,6 +89,25 @@ export default function ComposePage() {
       </fieldset>
 
       <div className="space-y-4 rounded-lg border border-line bg-surface p-5">
+        <FormField
+          label="Post in"
+          htmlFor="communitySlug"
+          hint={<>Only communities you've joined. <Link to="/app/communities" className="text-primary hover:underline">Browse communities</Link></>}
+        >
+          {/* Rendered after the list loads so the pre-selected community from the URL is applied correctly */}
+          {mine.isLoading ? (
+            <div className="h-10 animate-pulse rounded-md bg-elevated" />
+          ) : (
+            <Select id="communitySlug" {...register('communitySlug')}>
+              <option value="">No community</option>
+              {mine.data?.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </FormField>
         <FormField label="Title" htmlFor="title" error={errors.title?.message}>
           <Input id="title" maxLength={150} invalid={!!errors.title} {...register('title')} />
         </FormField>
