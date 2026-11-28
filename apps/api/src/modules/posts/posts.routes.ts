@@ -26,3 +26,5 @@ feedRouter.get('/', requireAuth, validate(feedQuerySchema, 'query'), c.feed);
 
 export const meRouter = Router();
 meRouter.get('/bookmarks', requireAuth, validate(cursorQuerySchema, 'query'), c.myBookmarks);
+export const userPostsRouter = Router();
+userPostsRouter.get('/:username/posts', optionalAuth, validate(cursorQuerySchema, 'query'), c.userPosts);
