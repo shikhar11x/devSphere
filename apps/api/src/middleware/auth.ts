@@ -30,3 +30,17 @@ export const requireRole =
   (...roles: Array<'user' | 'recruiter' | 'admin'>): RequestHandler =>
   (req, _res, next) =>
     req.auth && roles.includes(req.auth.role) ? next() : next(forbidden());
+
+// Attaches req.auth if a valid token exists, but never rejects (for public pages that personalise)
+export const optionalAuth: RequestHandler = (req, _res, next) => {
+  const token = req.cookies?.[ACCESS_COOKIE];
+  if (token) {
+    try {
+      const p = verifyAccessToken(token);
+      req.auth = { userId: p.sub, role: p.role, sid: p.sid };
+    } catch {
+      /* treat as anonymous */
+    }
+  }
+  next();
+};
