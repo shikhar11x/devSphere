@@ -6,6 +6,7 @@ const q = (cursor?: string) => (cursor ? `cursor=${encodeURIComponent(cursor)}` 
 export const postsApi = {
   feed: (tab: FeedTab, cursor?: string) => api.page<PostView>(`/feed?tab=${tab}&${q(cursor)}`),
   bookmarks: (cursor?: string) => api.page<PostView>(`/me/bookmarks?${q(cursor)}`),
+  userPosts: (username: string, cursor?: string) => api.page<PostView>(`/users/${username}/posts?${q(cursor)}`),
   get: (id: string) => api.get<{ post: PostView }>(`/posts/${id}`),
   create: (input: CreatePostInput) => api.post<{ post: PostView }>('/posts', input),
   remove: (id: string) => api.delete<{ deleted: boolean }>(`/posts/${id}`),
