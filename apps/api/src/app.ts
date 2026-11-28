@@ -14,7 +14,9 @@ import { authRouter } from './modules/auth/auth.routes';
 import { followsRouter } from './modules/follows/follows.routes';
 import { onboardingRouter, profilesRouter } from './modules/profiles/profiles.routes';
 import { commentsRouter } from './modules/comments/comments.routes';
-import { feedRouter, meRouter, postsRouter } from './modules/posts/posts.routes';
+import { communitiesRouter } from './modules/communities/communities.routes';
+import { notificationsRouter } from './modules/notifications/notifications.routes';
+import { feedRouter, meRouter, postsRouter, userPostsRouter } from './modules/posts/posts.routes';
 
 export function createApp() {
   const app = express();
@@ -53,6 +55,9 @@ export function createApp() {
   app.use('/api/v1/posts', postsRouter);
   app.use('/api/v1/comments', commentsRouter);
   app.use('/api/v1/me', meRouter);
+  app.use('/api/v1/communities', communitiesRouter);
+  app.use('/api/v1/notifications', notificationsRouter);
+  app.use('/api/v1/users', userPostsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
