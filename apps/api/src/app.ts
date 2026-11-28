@@ -13,6 +13,8 @@ import { apiLimiter } from './middleware/rateLimit';
 import { authRouter } from './modules/auth/auth.routes';
 import { followsRouter } from './modules/follows/follows.routes';
 import { onboardingRouter, profilesRouter } from './modules/profiles/profiles.routes';
+import { commentsRouter } from './modules/comments/comments.routes';
+import { feedRouter, meRouter, postsRouter } from './modules/posts/posts.routes';
 
 export function createApp() {
   const app = express();
@@ -47,6 +49,10 @@ export function createApp() {
   app.use('/api/v1/profiles', profilesRouter);
   app.use('/api/v1/onboarding', onboardingRouter);
   app.use('/api/v1/users', followsRouter);
+  app.use('/api/v1/feed', feedRouter);
+  app.use('/api/v1/posts', postsRouter);
+  app.use('/api/v1/comments', commentsRouter);
+  app.use('/api/v1/me', meRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
