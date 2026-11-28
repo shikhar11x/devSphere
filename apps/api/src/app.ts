@@ -11,6 +11,8 @@ import { csrfHeaderCheck } from './middleware/csrf';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { apiLimiter } from './middleware/rateLimit';
 import { authRouter } from './modules/auth/auth.routes';
+import { followsRouter } from './modules/follows/follows.routes';
+import { onboardingRouter, profilesRouter } from './modules/profiles/profiles.routes';
 
 export function createApp() {
   const app = express();
@@ -18,7 +20,15 @@ export function createApp() {
 
   app.use(helmet());
   app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
-  app.use(pinoHttp({ logger }));
+  app.use(
+    pinoHttp({
+      logger,
+      serializers: {
+        req: (req) => ({ method: req.method, url: req.url }),
+        res: (res) => ({ statusCode: res.statusCode }),
+      },
+    }),
+  );
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use(mongoSanitize()); // strips $ and . keys (NoSQL injection)
@@ -30,8 +40,13 @@ export function createApp() {
       : res.status(503).json({ ok: false }),
   );
 
+  app.get('/', (_req, res) => res.json({ name: 'DevSphere API', status: 'ok' }));
+
   app.use('/api', apiLimiter, csrfHeaderCheck);
   app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/profiles', profilesRouter);
+  app.use('/api/v1/onboarding', onboardingRouter);
+  app.use('/api/v1/users', followsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
