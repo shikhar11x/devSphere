@@ -1,3 +1,4 @@
+import type { CommunityRole, NotificationType } from '../constants/community';
 import type { CollaborationKey, ExperienceLevel, ProfileType } from '../constants/profile';
 import type { PostType } from '../constants/post';
 
@@ -55,6 +56,7 @@ export interface PostView {
   bodyTruncated: boolean;
   tags: string[];
   repoUrl: string | null;
+  community: { slug: string; name: string } | null;
   author: { username: string; displayName: string; avatarUrl: string | null; headline: string } | null;
   score: number;
   commentCount: number;
@@ -75,4 +77,32 @@ export interface CommentView {
   createdAt: string;
   editedAt: string | null;
   viewer: { vote: number; isAuthor: boolean };
+}
+
+export interface CommunityView {
+  slug: string;
+  name: string;
+  description: string;
+  rules: string[];
+  tags: string[];
+  memberCount: number;
+  createdAt: string;
+  viewer: { role: CommunityRole | null };
+}
+
+export interface CommunityMemberView {
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  headline: string;
+  role: CommunityRole;
+}
+
+export interface NotificationView {
+  id: string;
+  type: NotificationType;
+  actor: { username: string; displayName: string; avatarUrl: string | null } | null;
+  post: { id: string; title: string } | null;
+  read: boolean;
+  createdAt: string;
 }
