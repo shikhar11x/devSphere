@@ -1,0 +1,63 @@
+import { createBrowserRouter } from 'react-router-dom';
+import { ComingSoon } from '@/components/feedback/ComingSoon';
+import ForgotPasswordPage from '@/features/auth/ForgotPasswordPage';
+import { PublicOnly, RequireAuth, RequireOnboarded } from '@/features/auth/guards';
+import LoginPage from '@/features/auth/LoginPage';
+import RegisterPage from '@/features/auth/RegisterPage';
+import ResetPasswordPage from '@/features/auth/ResetPasswordPage';
+import OnboardingPage from '@/features/onboarding/OnboardingPage';
+import EditProfilePage from '@/features/profiles/EditProfilePage';
+import { ProfileRoute } from '@/features/profiles/ProfilePage';
+import { AppShell } from '@/features/shell/AppShell';
+import AppHomePage from '@/pages/app/AppHomePage';
+import NotFoundPage from '@/pages/NotFoundPage';
+import LandingPage from '@/pages/public/LandingPage';
+
+const soon = (path: string, title: string, phase: string, description: string) => ({
+  path,
+  element: <ComingSoon title={title} phase={phase} description={description} />,
+});
+
+export const router = createBrowserRouter([
+  { path: '/', element: <LandingPage /> },
+  {
+    element: <PublicOnly />,
+    children: [
+      { path: '/login', element: <LoginPage /> },
+      { path: '/register', element: <RegisterPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+    ],
+  },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      { path: '/onboarding', element: <OnboardingPage /> },
+      {
+        element: <RequireOnboarded />,
+        children: [
+          {
+            path: '/app',
+            element: <AppShell />,
+            children: [
+              { index: true, element: <AppHomePage /> },
+              { path: 'profile/edit', element: <EditProfilePage /> },
+              soon('explore', 'Explore Developers', 'Phase 3', 'Discover developers by skills, availability and what they are building.'),
+              soon('communities', 'Communities', 'Phase 1 · coming soon', 'Technology communities with discussions, rules and moderators.'),
+              soon('collaborations', 'Collaborations', 'Phase 3', 'Find teammates and build real projects together.'),
+              soon('messages', 'Messages', 'Phase 3', 'Real-time conversations and project group chats.'),
+              soon('github', 'GitHub Projects', 'Phase 2', 'Connect GitHub to showcase repositories and activity.'),
+              soon('skills', 'Skill Verification', 'Phase 4', 'Assessments and evidence-backed skill badges.'),
+              soon('build-in-public', 'Build in Public', 'Phase 5', 'Challenges, streaks and daily progress updates.'),
+              soon('notifications', 'Notifications', 'Phase 1 · coming soon', 'Followers, replies, mentions and updates.'),
+              soon('settings', 'Settings', 'Phase 1 · coming soon', 'Account, password, privacy and notification preferences.'),
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  // Public profiles live at /@username. Static routes above win over this dynamic one.
+  { path: '/:handle', element: <ProfileRoute /> },
+  { path: '*', element: <NotFoundPage /> },
+]);
